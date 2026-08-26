@@ -62,7 +62,7 @@ Add Cloud Transcription as a selectable Transcription Provider alongside the exi
 
 - **Configuration storage.** Cloud settings reuse the existing DB-backed `TranscriptConfig { provider, model, api_key }`. `provider = "cloudAsr"`. `api_key` holds the gateway bearer token. `model` defaults to `Fun-ASR-Nano` and is selectable in the UI.
 
-- **Gateway URL.** The Cloud ASR Gateway base URL is a hardcoded default (pointing at the deployed instance) overridable in an advanced-settings field, so an informed user can confirm/change where audio is sent. It is not hardcoded into the binary without escape hatch.
+- **Gateway URL.** The Cloud ASR Gateway base URL defaults to the company LLM Gateway's `/v1` endpoint (the deployed instance hosting `Fun-ASR-Nano`). The default host and a per-deployment API key are resolved from a local environment/config file (an `env.md`-style file, gitignored — never committed), so a checkout carries no embedded secret. The URL remains overridable in an advanced-settings field, so an informed user can confirm/change where audio is sent. It is not hardcoded into the binary without escape hatch, and the secret is never baked into the binary.
 
 - **Model dropdown population.** The model selector calls `GET /v1/models` on the gateway and populates the dropdown from the returned list. The key is scoped to `llm_api_routes`; `/v1/models` is accessible, `/v1/model/info` is not (403).
 
@@ -104,4 +104,4 @@ Add Cloud Transcription as a selectable Transcription Provider alongside the exi
 - **Governance:** This spec respects ADR-0001 (cloud provider alongside local, not a replacement). Any future change contradicting ADR-0001 should be flagged explicitly.
 - **Issue tracker:** Published as a GitHub issue in this repo, labelled `ready-for-agent`. See `docs/agents/issue-tracker.md`.
 - **Implementation-time prerequisites:** `gh` is installed and authenticated. The `Fun-ASR-Nano` model is the only model deployed at the gateway; the model dropdown will surface just this one entry until more are deployed.
-- **Network posture:** The gateway enforces HSTS; requests are standard HTTPS with a bearer token. The API key is stored in the local SQLite DB via the existing `SettingsRepository`, consistent with how `localWhisper`/`parakeet` configs are already persisted.
+- **Network posture:** The gateway is the company LLM Gateway's `/v1` OpenAI-compatible endpoint (internal `*.volkswagen-cea.com` host, resolved from local config); it enforces HSTS, so requests are standard HTTPS with a bearer token. The API key is stored in the local SQLite DB via the existing `SettingsRepository`, consistent with how `localWhisper`/`parakeet` configs are already persisted. (Local config — host + key — lives in a gitignored `env.md`-style file and is never committed.)
